@@ -34,42 +34,81 @@
         ::-webkit-scrollbar { width: 4px; height: 4px; }
         ::-webkit-scrollbar-thumb { background: #ccc; border-radius: 2px; }
         /* 收款码弹窗样式 */
-        .donate-modal {
-            display: none;
+        .donate-overlay {
+            display: flex;
             position: fixed;
             top: 0;
             left: 0;
             width: 100%;
             height: 100%;
-            background-color: rgba(0,0,0,0.5);
+            background-color: rgba(0,0,0,0.55);
             z-index: 9999;
             justify-content: center;
             align-items: center;
             padding: 20px;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.25s ease;
         }
-        .donate-content {
+        .donate-overlay.show {
+            opacity: 1;
+            pointer-events: auto;
+        }
+        .donate-card {
             background: white;
             border-radius: 16px;
-            padding: 20px;
+            padding: 24px 20px 20px;
             max-width: 300px;
             width: 100%;
             text-align: center;
+            box-shadow: 0 8px 32px rgba(0,0,0,0.18);
+            transform: translateY(10px);
+            transition: transform 0.25s ease;
         }
-        .donate-content img {
-            width: 100%;
+        .donate-overlay.show .donate-card {
+            transform: translateY(0);
+        }
+        .donate-qr-placeholder {
+            width: 200px;
+            height: 200px;
+            margin: 0 auto 12px;
             border-radius: 8px;
-            background: #eee;
-            line-height: 200px;
+            background: #f0f0f5;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
             color: #999;
+            font-size: 14px;
+            border: 1px dashed #d0d0d8;
+        }
+        .donate-qr-placeholder i {
+            font-size: 48px;
+            margin-bottom: 8px;
+            color: #c0c0c8;
+        }
+        .donate-card p {
+            color: #666;
+            font-size: 14px;
+            margin-bottom: 14px;
         }
         .donate-close {
-            margin-top: 15px;
-            padding: 8px 20px;
+            width: 100%;
+            padding: 10px 0;
             background-color: #007aff;
             color: white;
             border: none;
-            border-radius: 8px;
+            border-radius: 10px;
             cursor: pointer;
+            font-size: 15px;
+            transition: background-color 0.2s;
+        }
+        .donate-close:hover {
+            background-color: #0056cc;
+        }
+        .donate-close:active {
+            background-color: #004499;
+        }
         }
     </style>
 </head>
@@ -141,11 +180,13 @@
     </main>
 
     <!-- 收款码弹窗 -->
-    <div id="donateModal" class="donate-modal">
-        <div class="donate-content">
-            <!-- 此处替换为你的收款码图片URL，目前为占位区域 -->
-            <img src="" alt="收款码">
-            <p class="text-gray-600 mt-3 text-sm">制作题库不易，支持一下</p>
+    <div id="donateModal" class="donate-overlay">
+        <div class="donate-card">
+            <div class="donate-qr-placeholder">
+                <i class="fa fa-qrcode"></i>
+                <span>请替换为收款码图片</span>
+            </div>
+            <p>制作题库不易，支持一下 ❤️</p>
             <button class="donate-close" onclick="closeDonateModal()">关闭</button>
         </div>
     </div>
@@ -356,10 +397,10 @@
 
         // ===================== 3. 收款码弹窗控制 =====================
         function openDonateModal() {
-            donateModal.style.display = "flex";
+            donateModal.classList.add("show");
         }
         function closeDonateModal() {
-            donateModal.style.display = "none";
+            donateModal.classList.remove("show");
         }
         donateBtn.addEventListener("click", openDonateModal);
         donateModal.addEventListener("click", function(e) {
@@ -501,7 +542,6 @@
         // 下一题
         function nextQuestion() {
             if(currentIndex < currentQList.length - 1){
-                currentIndex++;
                 currentIndex++;
                 renderQuestion();
             }
