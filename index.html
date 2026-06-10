@@ -1,0 +1,522 @@
+﻿<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>2026年铁路客运业务题库</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/font-awesome@4.7.0/css/font-awesome.min.css">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        main: '#007aff',
+                        success: '#34c759',
+                        danger: '#ff3b30',
+                        warn: '#ff9500',
+                        grayText: '#666',
+                        lightGray: '#f2f2f7'
+                    },
+                    fontFamily: {
+                        system: ['-apple-system', 'BlinkMacSystemFont', 'sans-serif']
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { background-color: #f2f2f7; font-family: -apple-system,BlinkMacSystemFont,sans-serif; }
+        .q-option { transition: all 0.2s ease; }
+        .q-option:active { transform: scale(0.98); }
+        .btn-active { background-color: #007aff !important; color: #fff !important; }
+        ::-webkit-scrollbar { width: 4px; height: 4px; }
+        ::-webkit-scrollbar-thumb { background: #ccc; border-radius: 2px; }
+        /* 收款码弹窗样式 */
+        .donate-modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0,0,0,0.5);
+            z-index: 9999;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+        .donate-content {
+            background: white;
+            border-radius: 16px;
+            padding: 20px;
+            max-width: 300px;
+            width: 100%;
+            text-align: center;
+        }
+        .donate-content img {
+            width: 100%;
+            border-radius: 8px;
+            background: #eee;
+            line-height: 200px;
+            color: #999;
+        }
+        .donate-close {
+            margin-top: 15px;
+            padding: 8px 20px;
+            background-color: #007aff;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+        }
+    </style>
+</head>
+<body class="min-h-screen">
+    <!-- 顶部导航栏 -->
+    <header class="sticky top-0 z-50 bg-white shadow-sm px-4 py-3">
+        <div class="max-w-3xl mx-auto flex items-center justify-between">
+            <h1 class="text-lg font-bold text-gray-800">
+                <i class="fa fa-train text-main mr-2"></i>2026年铁路客运业务题库
+            </h1>
+            <div class="flex items-center gap-3">
+                <button id="donateBtn" class="text-sm text-gray-600 hover:text-main">
+                    <i class="fa fa-heart text-red-500 mr-1"></i>支持作者
+                </button>
+                <div class="flex gap-2">
+                    <button id="btnOrder" class="px-3 py-1.5 rounded-full border border-main text-sm text-main">顺序练习</button>
+                    <button id="btnRandom" class="px-3 py-1.5 rounded-full border border-gray-300 text-sm text-gray-600">随机练习</button>
+                    <button id="btnError" class="px-3 py-1.5 rounded-full border border-gray-300 text-sm text-gray-600">错题集</button>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- 主容器 -->
+    <main class="max-w-3xl mx-auto px-3 py-4">
+        <!-- 进度模块 -->
+        <div class="bg-white rounded-xl p-4 mb-4 shadow-sm">
+            <div class="flex justify-between text-sm text-gray-500 mb-2">
+                <span>答题进度</span>
+                <span id="progressNum">0 / 0</span>
+            </div>
+            <div class="w-full h-2 bg-gray-200 rounded-full overflow-hidden">
+                <div id="progressBar" class="h-full bg-main transition-all duration-300" style="width: 0%"></div>
+            </div>
+        </div>
+
+        <!-- 题目卡片 -->
+        <div class="bg-white rounded-xl p-5 shadow-sm mb-4">
+            <div class="flex items-center mb-3">
+                <span id="tagType" class="inline-block px-2 py-0.5 rounded text-xs text-white bg-main mr-2">单选题</span>
+                <span id="qIndex" class="text-sm text-gray-400">第 1 题</span>
+            </div>
+            <h2 id="question" class="text-base text-gray-800 leading-relaxed mb-5"></h2>
+
+            <!-- 选项区域 -->
+            <div id="optionBox" class="space-y-3"></div>
+        </div>
+
+        <!-- 答案解析区域 -->
+        <div id="answerBox" class="bg-white rounded-xl p-5 shadow-sm mb-4 hidden">
+            <div id="answerResult" class="text-base font-medium mb-3"></div>
+            <div class="border-t border-gray-100 pt-3">
+                <p class="text-sm text-gray-500">解析：<span id="analysis"></span></p>
+            </div>
+        </div>
+
+        <!-- 操作按钮 -->
+        <div class="flex justify-between gap-3 mb-6">
+            <button id="btnPrev" class="flex-1 py-2.5 rounded-lg bg-gray-200 text-gray-600 text-sm disabled:opacity-50 disabled:cursor-not-allowed">
+                <i class="fa fa-arrow-left mr-1"></i>上一题
+            </button>
+            <button id="btnSubmit" class="flex-1 py-2.5 rounded-lg bg-main text-white text-sm">
+                提交答案
+            </button>
+            <button id="btnNext" class="flex-1 py-2.5 rounded-lg bg-gray-200 text-sm disabled:opacity-50 disabled:cursor-not-allowed">
+                下一题<i class="fa fa-arrow-right ml-1"></i>
+            </button>
+        </div>
+    </main>
+
+    <!-- 收款码弹窗 -->
+    <div id="donateModal" class="donate-modal">
+        <div class="donate-content">
+            <!-- 此处替换为你的收款码图片URL，目前为占位区域 -->
+            <img src="" alt="收款码">
+            <p class="text-gray-600 mt-3 text-sm">制作题库不易，支持一下</p>
+            <button class="donate-close" onclick="closeDonateModal()">关闭</button>
+        </div>
+    </div>
+
+    <script>
+        // ===================== 1. 全量题库（覆盖文档全部知识点）=====================
+        const questionList = [
+            // ========== 一、劳动安全知识 1-30题 ==========
+            {id:1,type:"single",q:"人身安全“十不准”不包含以下哪一项？",opt:["不准不设防护就开始作业","准许钻车在车辆下休息","不准不瞭望就穿越线路","不准扒车代步"],ans:1,ana:"人身安全十不准明确规定：不准钻车或在车辆下乘凉、坐卧休息。"},
+            {id:2,type:"multi",q:"人身安全“十不准”内容包含以下哪些？",opt:["不准跨骑翻越动态中的车辆","不准在动态车辆中调整钩位","不准携带笨重工具登高作业","准许违规攀登电化车辆"],ans:[0,1,2],ana:"十不准严禁违规在电化区段攀登机车、车辆上部。"},
+            {id:3,type:"judge",q:"横越停留列车、车列时，可以直接钻车通过。",opt:["正确","错误"],ans:1,ana:"横越停留列车严禁钻车，需从车门、通过台、车钩处越过。"},
+            {id:4,type:"single",q:"横越停留列车、车列时，做法错误的是？",opt:["确认车辆暂不移动","从车钩上越过","快速钻车通行","注意邻线来车"],ans:2,ana:"横越停留列车严禁钻车。"},
+            {id:5,type:"single",q:"电气化区段，物件与接触网带电部分最小安全距离为？",opt:["1米","2米","3米","4米"],ans:1,ana:"除专业人员外，人与物件和接触网带电部分必须保持2m以上距离。"},
+            {id:6,type:"single",q:"电气化区段，物件与回流线、架空地线最小安全距离为？",opt:["1米","2米","0.5米","1.5米"],ans:0,ana:"与回流线、架空地线、保护线需保持1m以上距离。"},
+            {id:7,type:"judge",q:"铁路从业人员班前、班中严禁饮酒。",opt:["正确","错误"],ans:0,ana:"班前班中严禁饮酒，酒精测试不合格立即停止工作。"},
+            {id:8,type:"single",q:"高铁人工上道除雪，邻线列车限速不得高于？",opt:["120km/h","160km/h","200km/h","250km/h"],ans:1,ana:"上道除雪需取得调度命令，邻线列车限速160km/h及以下。"},
+            {id:9,type:"multi",q:"高铁人工上道除雪必须执行哪些要求？",opt:["取得调度命令","执行上下道登记签认","按规定设置防护","无需调度命令直接作业"],ans:[0,1,2],ana:"人工上道除雪必须取得调度命令、登记签认、设置防护。"},
+            {id:10,type:"judge",q:"机车车辆伤害指机车车辆运行中碰、撞、轧、压等造成人员伤亡的事故。",opt:["正确","错误"],ans:0,ana:"该描述为机车车辆伤害标准定义。"},
+            {id:11,type:"single",q:"绕行停留机车、车辆，需在距离车辆多少米以外通过？",opt:["3米","5米","8米","10米"],ans:1,ana:"绕行停留机车车辆，需在5米以外通行，严禁抢越线路。"},
+            {id:12,type:"multi",q:"客运人员横越股道需执行“一站、二看、三通过”及？",opt:["手比","眼看","口呼","快速奔跑"],ans:[0,1,2],ana:"横越股道需落实一站、二看、三通过+手比、眼看、口呼。"},
+            {id:13,type:"judge",q:"客运人员可以在运行机车、车辆前方抢越线路。",opt:["正确","错误"],ans:1,ana:"禁止在运行机车、车辆前抢越线路、钻爬车底。"},
+            {id:14,type:"single",q:"铁路从业人员当班期间，禁止穿着？",opt:["平底鞋","中高跟鞋","劳保鞋","运动鞋"],ans:1,ana:"当班严禁穿高、中跟鞋，防止扭伤。"},
+            {id:15,type:"judge",q:"中暑是高温环境下引发的急性全身性疾病。",opt:["正确","错误"],ans:0,ana:"中暑为高温环境下热平衡、水电解质紊乱引发的急性疾病。"},
+            {id:16,type:"multi",q:"属于先兆中暑症状的有？",opt:["口渴乏力","头晕头痛","体温超39℃","注意力不集中"],ans:[0,1,3],ana:"先兆中暑体温正常或略高，不超过38℃。"},
+            {id:17,type:"single",q:"以下不属于轻症中暑表现的是？",opt:["大汗淋漓","皮肤湿冷","意识昏迷","脉搏细数"],ans:2,ana:"意识昏迷属于重度中暑，轻症中暑无昏迷症状。"},
+            {id:18,type:"multi",q:"《工伤保险条例》中，不得认定为工伤的有？",opt:["故意犯罪受伤","醉酒吸毒受伤","正常作业受伤","自残自杀"],ans:[0,1,3],ana:"故意犯罪、醉酒吸毒、自残自杀均不认定工伤。"},
+            {id:19,type:"judge",q:"消防重点部位需设置防火标志、每日防火巡查并建立记录。",opt:["正确","错误"],ans:0,ana:"消防重点部位严格管理，落实每日巡查与记录。"},
+            {id:20,type:"single",q:"有火灾爆炸危险的客运场所，警示标志核心要求是？",opt:["禁止喧哗","禁止吸烟、使用明火","禁止通行","禁止拍照"],ans:1,ana:"危险场所必须设置明显标志，禁止吸烟和使用明火。"},
+            {id:21,type:"judge",q:"客运场所内可以违规存放易燃易爆危险品。",opt:["正确","错误"],ans:1,ana:"客运场所严禁违规存放、使用易燃易爆危险品。"},
+            {id:22,type:"multi",q:"消防“四懂”包含哪些内容？",opt:["懂岗位火灾危险性","懂预防火灾措施","懂扑救火灾方法","懂逃生方法"],ans:[0,1,2,3],ana:"四懂：懂危险性、懂预防、懂扑救、懂逃生。"},
+            {id:23,type:"multi",q:"消防“四会”包含哪些内容？",opt:["会使用消防器材","会报警","会扑救初起火灾","会组织疏散逃生"],ans:[0,1,2,3],ana:"四会：会用器材、会报警、会救初起火、会疏散逃生。"},
+            {id:24,type:"single",q:"候车厅营业期间，防火巡查频次至少为？",opt:["每1小时","每2小时","每4小时","每日1次"],ans:1,ana:"候车厅等公众区域营业期间至少每2小时巡查一次。"},
+            {id:25,type:"single",q:"使用灭火器时，人应站在火源的？",opt:["下风方向","上风方向","侧面任意位置","火源正前方"],ans:1,ana:"灭火需站在上风方向，避免吸入有毒烟气。"},
+            {id:26,type:"judge",q:"使用干粉灭火器，喷嘴应对准火源根部扫射。",opt:["正确","错误"],ans:0,ana:"拔下保险销后，喷嘴对准火源根部左右扫射灭火。"},
+            {id:27,type:"single",q:"干粉灭火器不能扑救以下哪类火灾？",opt:["电气火灾","油类火灾","镁、铝等轻金属火灾","布料火灾"],ans:2,ana:"干粉灭火器不可用于镁、铝、钠等轻金属火灾。"},
+            {id:28,type:"multi",q:"属于客运安全红线的有？",opt:["班中饮酒上岗","临时停车擅自组织乘降","看车人员车内抽烟","破坏安全监控设备"],ans:[0,1,2,3],ana:"以上均为客运安全红线条款。"},
+            {id:29,type:"judge",q:"客运车站实行封闭式管理，通道遵循谁使用、谁管理原则。",opt:["正确","错误"],ans:0,ana:"车站通道明确管理单位，落实谁使用、谁管理、谁负责。"},
+            {id:30,type:"single",q:"对强行闯闸、强占列车扰乱秩序人员，最终处置方式为？",opt:["放任不管","说服劝离，拒不配合则会同公安处置","直接殴打","禁止沟通"],ans:1,ana:"先说服劝离，扰乱安全秩序的会同公安依法处置。"},
+            {id:31,type:"judge",q:"车站查获禁限物品可在处置台临时存放，登记藏匿人员身份。",opt:["正确","错误"],ans:0,ana:"禁限物品可临时存放，危险物品先期处置，藏匿人员登记身份。"},
+            {id:32,type:"single",q:"事故发生后，救援工作第一原则是？",opt:["保护设备","救治伤员","保护物资","维持秩序"],ans:1,ana:"事故救援必须把伤员救治放在第一位。"},
+            {id:33,type:"judge",q:"旅客拒绝配合安检，车站可拒绝其进站、乘车。",opt:["正确","错误"],ans:0,ana:"拒不配合安检的人员，禁止进站、乘车、托运。"},
+            {id:34,type:"multi",q:"车站严禁暂存的物品有？",opt:["易燃易爆品","活动物","一次性打火机","食品饮品"],ans:[0,1,2,3],ana:"以上物品均属于车站禁止暂存范畴。"},
+            {id:35,type:"judge",q:"旅客离开候车区再次进入，无需重新安检。",opt:["正确","错误"],ans:1,ana:"离开候车区域再次进入，必须重新接受安检。"},
+            {id:36,type:"multi",q:"车站安检区需配备哪些安防装备？",opt:["防爆毯、盾牌","防暴叉、防暴棍","防刺服、防割手套","办公桌椅"],ans:[0,1,2],ana:"安检区标配防爆、防暴类安防装备。"},
+            {id:37,type:"single",q:"转运人体捐献器官的运输箱，安检要求为？",opt:["直接开箱检查","过X光机，无疑点免开箱","禁止进站","无需安检"],ans:1,ana:"器官箱过X光安检，无异常可不打开，内置液态物品不受限制。"},
+            // ========== 二、规章理论 38-110题 ==========
+            {id:38,type:"judge",q:"联程车票前后段到站与发站可为同城车站，间隔不超24小时。",opt:["正确","错误"],ans:0,ana:"联程票前段到站与后段发站为同一/同城车站，间隔≤24小时。"},
+            {id:39,type:"single",q:"客运记录的作用不包括？",opt:["记载特殊事项","站车间业务交接","充当现金票据","旅客与铁路间凭证"],ans:2,ana:"客运记录是业务交接、事项记载凭证，非现金票据。"},
+            {id:40,type:"multi",q:"旅客办理改签可变更哪些内容？",opt:["乘车日期、车次","席位、席别","到站","身份证信息"],ans:[0,1,2],ana:"改签可变更日期、时间、车次、席位、席别、到站。"},
+            {id:41,type:"single",q:"车票载明的车厢、座位/铺位位置称为？",opt:["席别","席位","票价","车次"],ans:1,ana:"席位指车厢、座位/铺位位置；席别指座位类别。"},
+            {id:42,type:"judge",q:"硬座、软卧、一等座都属于席别范畴。",opt:["正确","错误"],ans:0,ana:"席别包含硬座、软座、硬卧、软卧、各等级座席等。"},
+            {id:43,type:"single",q:"铁路旅客运输合同何时成立？",opt:["检票进站","售出车票","上车后","到站出站"],ans:1,ana:"运输合同自售出车票时成立，旅客出站后履行完毕。"},
+            {id:44,type:"judge",q:"旅客运输运送期间自检票起，至到站出站止。",opt:["正确","错误"],ans:0,ana:"运送期间：检票进站 → 到站出站。"},
+            {id:45,type:"judge",q:"车票原则上当日当次有效，票价调整后已售票不补退差额。",opt:["正确","错误"],ans:0,ana:"已售出车票，票价调整不补不退；车票当日当次有效。"},
+            {id:46,type:"multi",q:"自动售票机可使用的有效身份证件有？",opt:["居民身份证","护照","港澳台居住证","临时纸质证明"],ans:[0,1,2],ana:"临时纸质证明无法在自助机购票，仅支持实体有效证件。"},
+            {id:47,type:"single",q:"学生每学年可购买几次单程学生优惠票？",opt:["2次","4次","6次","不限次数"],ans:1,ana:"每学年可购买4次往返区间单程学生票；新生凭录取通知书当年可购1次。"},
+            {id:48,type:"single",q:"普速硬座学生票按公布票价的多少计算？",opt:["30%","50%","75%","80%"],ans:1,ana:"普速硬座学生票5折；动车组二等座等75折。"},
+            {id:49,type:"judge",q:"动车组学生票票价按全价75%计算，最低不低于4折。",opt:["正确","错误"],ans:0,ana:"动车组学生票75折，最低折扣为公布票价4折。"},
+            {id:50,type:"judge",q:"旅客检票后开车前取消旅行，需主动向车站声明办理改签/退票。",opt:["正确","错误"],ans:0,ana:"检票后开车前放弃乘车，必须主动声明并办理相关手续。"},
+            {id:51,type:"single",q:"车站停止检票时间要求是？",opt:["开车后停止","开车前提前停止并公告","全程不停止","随机停止"],ans:1,ana:"车站开车前提前停止检票，且必须公示停止时间。"},
+            {id:52,type:"judge",q:"稽查人员凭证件、标识可在车内验票。",opt:["正确","错误"],ans:0,ana:"铁路稽查人员持证件、佩戴标识，可上车查验车票。"},
+            {id:53,type:"single",q:"旅客正式乘车凭证是？",opt:["手机截图","购票使用的有效身份证件","行程单","订单"],ans:1,ana:"乘车凭证为购票时使用的有效身份证件原件。"},
+            {id:54,type:"multi",q:"旅客必须按车票哪些信息乘车？",opt:["日期、车次","车厢、席位","席别","随机乘车"],ans:[0,1,2],ana:"必须按车票载明的日期、车次、车厢、席位、席别乘车。"},
+            {id:55,type:"judge",q:"免费送回区间旅客中途下车，需核收往返区间票款。",opt:["正确","错误"],ans:0,ana:"免费送回区间严禁中途下车，中途下车按往返区间补收票款。"},
+            {id:56,type:"multi",q:"车站/列车需要补收票款的情形有？",opt:["应买儿童票未购票","全价票误购儿童票","经同意上车补票","正常持票乘车"],ans:[0,1,2],ana:"以上三类情况均需按规定补收票款。"},
+            {id:57,type:"single",q:"旅客正常退票需在什么时间前办理？",opt:["开车后","开车前","到站后","任意时间"],ans:1,ana:"正常退票必须在车票载明车次开车前办理。"},
+            {id:58,type:"multi",q:"哪些车票不予办理退票？",opt:["开车后车票","开车后改签车票","加收的票款","正常未乘车车票"],ans:[0,1,2],ana:"开车后、开车后改签票、加收票款均不办理退票。"},
+            {id:59,type:"single",q:"旅客途中伤病无法乘车，可在下车后多少日内办理退票？",opt:["15日","30日","45日","60日"],ans:1,ana:"下车后30日内到下车站办理，退还未乘区间票款并核收退票费。"},
+            {id:60,type:"judge",q:"因列车晚点未乘车，退票免收退票费。",opt:["正确","错误"],ans:0,ana:"列车晚点导致无法乘车，全额退票，不收退票费。"},
+            {id:61,type:"single",q:"普通成年旅客免费携带品重量上限为？",opt:["10kg","20kg","30kg","35kg"],ans:1,ana:"儿童10kg，普通旅客20kg，外交人员35kg。"},
+            {id:62,type:"single",q:"普速列车携带品长宽高之和最大为？",opt:["130cm","160cm","180cm","200cm"],ans:1,ana:"普速物品长宽高之和≤160cm，杆状物品≤200cm。"},
+            {id:63,type:"multi",q:"可免费携带且不计入重量的助行工具是？",opt:["折叠轮椅","折叠婴儿车","电动自行车","滑板车"],ans:[0,1],ana:"特殊重点旅客轮椅、婴儿车免费携带，不计重量规格。"},
+            {id:64,type:"judge",q:"失主领取遗失物品，需查验身份证件并签收。",opt:["正确","错误"],ans:0,ana:"领取遗失物品必须核对身份、物品信息，确认后签收。"},
+            {id:65,type:"single",q:"列车组织绕道运输，旅客车票处理方式为？",opt:["全额退票","补收差价","原票不补不退","强制改签"],ans:2,ana:"列车绕道，车票不补不退，中途下车合同终止。"},
+            {id:66,type:"multi",q:"旅客人身损害，可向哪些站点申请赔偿？",opt:["事故发生站","处理站","任意车站","终点站"],ans:[0,1],ana:"可向事故发生站或处理站要求赔偿。"},
+            {id:67,type:"multi",q:"车站营业处必须公示的内容有？",opt:["营业时间、列车时刻","购票/乘车须知","票价运价","内部台账"],ans:[0,1,2],ana:"车站公示时间、时刻、须知、票价等对外信息。"},
+            {id:68,type:"single",q:"日均发送旅客20000人以上的车站属于？",opt:["一类站","二类站","三类站","四类站"],ans:0,ana:"一类站：省会/直辖市主站或日均发送2万人以上。"},
+            {id:69,type:"multi",q:"重点旅客包含哪些人群？",opt:["老、幼","病、残","孕","健康青壮年"],ans:[0,1,2],ana:"重点旅客：老、幼、病、残、孕。"},
+            {id:70,type:"judge",q:"依靠辅助器具才能行动的旅客属于特殊重点旅客。",opt:["正确","错误"],ans:0,ana:"需借助辅助器具出行的重点旅客，划为特殊重点旅客。"},
+            {id:71,type:"multi",q:"需设置应急照明灯、疏散标志的场所有？",opt:["候车区、售票处","旅客通道、地下站台","办公休息室","集散厅"],ans:[0,1,3],ana:"人员密集通行、候车区域必须配备应急照明和疏散标志。"},
+            {id:72,type:"single",q:"站台内机动车辆行驶速度不得超过？",opt:["5km/h","10km/h","15km/h","20km/h"],ans:1,ana:"站内机动车限速10km/h，禁止鸣笛。"},
+            {id:73,type:"judge",q:"站台小推车停放需与列车平行，具备常态制动。",opt:["正确","错误"],ans:0,ana:"站台机具、推车停放规范，必须常态制动，不侵入安全线。"},
+            {id:74,type:"single",q:"车站“一米线”标准宽度为？",opt:["5厘米","10厘米","15厘米","20厘米"],ans:1,ana:"售票、闸机前黄色一米线，宽度10厘米。"},
+            {id:75,type:"multi",q:"哪些区域必须配备时间显示设备？",opt:["售票处","候车室","站台","卫生间"],ans:[0,1,2],ana:"售票处、候车区、站台需设置准确的时间显示设备。"},
+            {id:76,type:"single",q:"车站公共区域监控录像最低留存时间为？",opt:["15天","30天","60天","90天"],ans:0,ana:"普通录像留存≥15天，重点区域90天，重要资料单独存3年。"},
+            {id:77,type:"single",q:"低温地区车站卫生间热水龙头占比不低于？",opt:["20%","30%","40%","50%"],ans:1,ana:"冬季低温地区，热水龙头占比≥30%，5秒内出水。"},
+            {id:78,type:"judge",q:"电梯故障、维修时，必须设置停用提示。",opt:["正确","错误"],ans:0,ana:"电梯异常需立即设置提示，垂直电梯呼叫铃需及时响应。"},
+            {id:79,type:"multi",q:"一类车站“四区一室”包含？",opt:["重点旅客区、军人区","儿童娱乐区、哺乳室","商务座候车区","办公区"],ans:[0,1],ana:"四区：重点、军人、儿童娱乐、哺乳室；另设商务座专区。"},
+            {id:80,type:"judge",q:"旅客问询时，工作人员需有问必答、耐心解释。",opt:["正确","错误"],ans:0,ana:"面对问询目视旅客，回答准确，失误主动致歉。"},
+            {id:81,type:"single",q:"迎送列车时，工作人员站位要求为？",opt:["侵入安全线","足靠安全标线","随意站立","背对列车"],ans:1,ana:"迎送列车足靠安全标线，目迎目送列车进出站台。"},
+            {id:82,type:"single",q:"有空调服务处所夏季标准温度为？",opt:["22-24℃","26-28℃","29-31℃","18-20℃"],ans:1,ana:"夏季26-28℃，冬季18-20℃；无空调冬季≥14℃。"},
+            {id:83,type:"single",q:"检票口附近重点旅客专座数量不少于？",opt:["1个","2个","3个","4个"],ans:1,ana:"检票口旁设置不少于2个重点旅客专座、1个轮椅位。"},
+            {id:84,type:"judge",q:"一、二、三类车站售票窗口日常排队不得超过20人。",opt:["正确","错误"],ans:0,ana:"窗口与自助机数量适配客流，排队人数≤20人。"},
+            {id:85,type:"single",q:"三四类车站候车室最早开放时间为首趟列车前？",opt:["15分钟","30分钟","45分钟","60分钟"],ans:1,ana:"候车室不晚于首趟列车开车前30分钟开放。"},
+            {id:86,type:"single",q:"普速始发站开车前多久响乘降提示铃？",opt:["1分钟","2分钟","30秒","5分钟"],ans:1,ana:"始发站开车前2分钟、中间站1分钟响铃，铃声时长10秒。"},
+            {id:87,type:"single",q:"一类车站每班红十字救护员不少于？",opt:["1名","2名","3名","4名"],ans:1,ana:"一类站每班≥2名，二、三、四类站每班≥1名。"},
+            {id:88,type:"judge",q:"站台端部入侵报警，需制止人员并全程开启记录仪。",opt:["正确","错误"],ans:0,ana:"入侵人员拒不离开，控制在安全区域并联系公安处置。"},
+            {id:89,type:"single",q:"防入侵装置误报警，解除警报前需？",opt:["现场确认无人入侵","直接解除","关闭设备","无视报警"],ans:0,ana:"误报警必须现场核查无人员入侵后，方可解除警报。"},
+            {id:90,type:"judge",q:"人工查验需做到票、证、人三者一致。",opt:["正确","错误"],ans:0,ana:"实名制人工查验核心：票、证、人一致性核对。"},
+            {id:91,type:"single",q:"联控呼叫无应答，间隔几秒再次呼叫？",opt:["3秒","5秒","8秒","10秒"],ans:1,ana:"呼叫无应答，间隔5秒二次呼叫，两次无应答改用其他方式确认。"},
+            {id:92,type:"multi",q:"重点旅客可享受的优先服务有？",opt:["优先安检、验证","优先检票、引导","优先占用普通座位","优先使用无障碍设施"],ans:[0,1,3],ana:"重点旅客享受全流程优先服务及无障碍设施使用权。"},
+            {id:93,type:"multi",q:"特殊重点旅客包含？",opt:["无陪伴老人、孕妇","视/听障碍旅客","轮椅行动障碍旅客","携带导盲犬旅客"],ans:[0,1,2,3],ana:"以上均为特殊重点旅客服务分类。"},
+            {id:94,type:"single",q:"重点旅客“三知”不包括？",opt:["知坐席","知到站","知困难","知票价"],ans:3,ana:"三知：知坐席、知到站、知困难；三有：有服务、有登记、有交接。"},
+            {id:95,type:"single",q:"大站及客流大站站台乘降作业人员不少于？",opt:["1人","2人","3人","4人"],ans:1,ana:"客流较大中间站、大站站台作业人员不得少于2人。"},
+            {id:96,type:"multi",q:"乘降组织“四排”包含？",opt:["排队验票、进站","排队候车、乘车","排队购票","排队出站"],ans:[0,1],ana:"四排：验票、进站、候车、乘车；两清：列车前后清理站台。"},
+            {id:97,type:"judge",q:"失信行为证据可使用音视频、证人证言。",opt:["正确","错误"],ans:0,ana:"证据包含本人书面证明、音视频、两名以上旅客证言。"},
+            {id:98,type:"single",q:"音视频记录仪标准佩戴位置为？",opt:["左肩","右肩","胸前","腰间"],ans:0,ana:"记录仪原则上佩戴于左肩，保证摄录清晰。"},
+            {id:99,type:"multi",q:"客运站车“八必录”包含？",opt:["纠纷投诉、应急处置","旅客伤害、站车交接","站台组织、出站补票","日常闲聊"],ans:[0,1,2],ana:"八大场景必须开启记录仪录制。"},
+            {id:100,type:"judge",q:"临近开车零散旅客放行，需先与站台值班员联控。",opt:["正确","错误"],ans:0,ana:"大队旅客放行后，零散旅客必须联控站台，获准后方可放行。"},
+            {id:101,type:"single",q:"同一检票口多趟列车放行时间接近，做法错误的是？",opt:["分设放行时间","加强人工提醒","放任旅客随意乘车","摆放车次牌"],ans:2,ana:"需分流、提醒，防止旅客错乘列车。"},
+            {id:102,type:"judge",q:"列车开出后，必须做到车走站台、通道清。",opt:["正确","错误"],ans:0,ana:"列车发车后及时清理站台、通道闲杂人员，并完成清尾联控。"},
+            {id:103,type:"multi",q:"旅客可通过哪些渠道下载铁路电子发票？",opt:["12306网站/APP","个人所得税APP","微信小程序","线下窗口"],ans:[0,1],ana:"电子发票在12306或个税APP查询、下载。"},
+            {id:104,type:"single",q:"24%-70%酒类饮品累计携带上限为？",opt:["1000ml","2000ml","3000ml","5000ml"],ans:2,ana:"密封完好的酒类，24%-70%酒精度累计不超过3000毫升。"},
+            {id:105,type:"judge",q:"随身充电宝单块额定能量不超过100Wh可携带。",opt:["正确","错误"],ans:0,ana:"标志清晰的锂电池、充电宝，单块≤100Wh准予携带。"},
+            {id:106,type:"single",q:"超重物品价值低于运费，按物品价值多少核收运费？",opt:["30%","50%","70%","100%"],ans:1,ana:"物品价值低于行李运费，按物品价值50%收取运费。"},
+            {id:107,type:"single",q:"行李运输合同有效凭证是？",opt:["车票","行李票","身份证","订单"],ans:1,ana:"行李票是行李运输的法定有效凭证。"},
+            {id:108,type:"multi",q:"行李票可采用的形式有？",opt:["纸质票","电子票","手写白条","收据"],ans:[0,1],ana:"行李票分为纸质、电子两种正规形式。"},
+            {id:109,type:"judge",q:"行李是旅客凭车票托运的旅行必需品。",opt:["正确","错误"],ans:0,ana:"该内容为行李标准定义。"},
+            {id:110,type:"single",q:"普速始发列车双开车门，增开车门由谁值守？",opt:["列车员","车站人员","乘警","检车员"],ans:1,ana:"客流大需双开车门时，增开的车门由车站人员值守。"},
+            {id:111,type:"single",q:"普速列车晚点多久必须公告旅客？",opt:["15分钟","30分钟","45分钟","60分钟"],ans:1,ana:"晚点30分钟及以上需公告，广播间隔不超过30分钟。"},
+            {id:112,type:"judge",q:"动力集中动车组办客使用高站台，不摆放安全踏板。",opt:["正确","错误"],ans:0,ana:"动集列车固定高站台办客，无需安全踏板与警示带。"},
+            {id:113,type:"single",q:"动集列车作业完毕，谁先发起开车联控？",opt:["车站","列车长","司机","乘警"],ans:0,ana:"车站确认作业完毕后，联控列车，再由列车长联控司机关门。"},
+            {id:114,type:"single",q:"动集二等座车厢超员率不得超过？",opt:["20%","30%","40%","50%"],ans:1,ana:"二等座超员≤30%，卧代座≤20%，其他车厢禁止超员。"},
+            {id:115,type:"judge",q:"开启非乘降车门，遵循谁打开、谁负责原则。",opt:["正确","错误"],ans:0,ana:"作业开启非旅客车门，必须专人监护，完毕立即锁闭。"},
+            {id:116,type:"single",q:"列车停站8分钟及以上，给水要求为？",opt:["隔辆补水","全列满水","不补水","随机补水"],ans:1,ana:"停时≥8分钟：全列满水；6-8分钟：全列补水；≤3分钟不补水。"},
+            {id:117,type:"judge",q:"旅游列车旅客伤病中途下车，需编制客运记录交接前方站。",opt:["正确","错误"],ans:0,ana:"旅游列车伤病旅客下车，编制客运记录交前方车站。"},
+            {id:118,type:"single",q:"铁路免费乘车证能否乘坐旅游列车？",opt:["可以","不可以","节假日可以","短途可以"],ans:1,ana:"免费乘车证禁止乘坐旅游列车，检查人员除外。"},
+            {id:119,type:"single",q:"旅游团体票成团人数最低为？",opt:["10人","20人","30人","50人"],ans:1,ana:"旅游团体票要求同一日期、车次、到站、座别，人数≥20人。"},
+            {id:120,type:"single",q:"旅客客票起码里程为多少千米？",opt:["20","40","100","200"],ans:0,ana:"客票、空调票起码里程20km；卧铺400km；加快票100km。"},
+            {id:121,type:"judge",q:"旅客票价按票价率、距离、设备条件递远递减确定。",opt:["正确","错误"],ans:0,ana:"票价以人/千米票价率为基础，递远递减计算。"},
+            {id:122,type:"single",q:"同一证件同一日期同一车次，最多可购几张实名制车票？",opt:["1张","2张","3张","不限"],ans:0,ana:"一证一车一日一票，同车接续最多可购三段车票。"},
+            // ========== 三、岗位技能 123-150题 ==========
+            {id:123,type:"multi",q:"候车室值班员工作内容包含？",opt:["实名制验证、检票","问询解答、秩序维护","商务座管理","车辆检修"],ans:[0,1,2],ana:"候车室值班员负责现场客运作业、服务及安全管理。"},
+            {id:124,type:"judge",q:"交接班需交接重点事项、设备、卫生，签字确认。",opt:["正确","错误"],ans:0,ana:"接班需交接台账、设备、重点工作，按规定佩戴记录仪、对讲机。"},
+            {id:125,type:"single",q:"候车室呼叫联系流程顺序为？",opt:["预告→放行→停检→开车","放行→预告→开车→停检","停检→预告→放行→开车","开车→放行→预告→停检"],ans:0,ana:"标准流程：列车预告→检票放行→停止检票→列车开车。"},
+            {id:126,type:"multi",q:"候车室主要安全风险有？",opt:["旅客意外伤害","错放漏放旅客","闸机故障、通道拥堵","电梯伤人"],ans:[0,1,2,3],ana:"以上均为候车室岗位核心风险点。"},
+            {id:127,type:"judge",q:"给水吸污值班员负责组织列车给水、吸污作业与安全检查。",opt:["正确","错误"],ans:0,ana:"负责落实给水吸污计划、现场管控及应急处置。"},
+            {id:128,type:"single",q:"列车停稳后给水作业顺序为？",opt:["先开阀、后插管","先插管、后开阀","同时操作","任意顺序"],ans:1,ana:"作业标准：列车停稳 → 先插管 → 后开阀。"},
+            {id:129,type:"multi",q:"防止水管被列车带走的措施有？",opt:["作业完毕及时拔管","胶管回卷到位、定置摆放","岗位联控互控","随意摆放胶管"],ans:[0,1,2],ana:"严格执行作业标准，加强联控，规范摆放设备。"},
+            {id:130,type:"multi",q:"普速客运应急处置原则包含？",opt:["以人为本、安全第一","统一指挥、分级管理","快速反应、协同处置","拖延处置、各自为政"],ans:[0,1,2],ana:"应急处置坚持以人为本、统一指挥、快速响应、协同配合。"},
+            {id:131,type:"judge",q:"站内起火需立即确认、疏散人员、扑救、报警并上报。",opt:["正确","错误"],ans:0,ana:"发现火情第一时间处置、疏散、报警，事后逐级上报。"},
+            {id:132,type:"multi",q:"列车停运后车站工作有？",opt:["公告停运信息","疏导滞留旅客","引导办理退改签","放任旅客聚集"],ans:[0,1,2],ana:"停运后做好公告、疏导、服务及票务引导工作。"},
+            {id:133,type:"single",q:"处理旅客人身伤害坚持原则不包含？",opt:["实事求是","依法依规","就近及时","偏袒旅客"],ans:3,ana:"处理伤害坚持：实事求是、依法依规、就近及时。"},
+            {id:134,type:"judge",q:"列车移交受伤旅客，车站不得拒绝接收。",opt:["正确","错误"],ans:0,ana:"列车移交伤害旅客及相关单据，车站必须按规定接收。"},
+            {id:135,type:"single",q:"发现精神异常旅客进站，车站做法为？",opt:["准予进站","不予进站并协助退票","强行驱赶","无视"],ans:1,ana:"精神异常旅客禁止进站，为其办理退票手续。"},
+            {id:136,type:"judge",q:"暴风雨雪雾预案适用于恶劣天气影响运输秩序的处置。",opt:["正确","错误"],ans:0,ana:"该预案针对集团公司范围内恶劣天气引发的运输异常。"},
+            {id:137,type:"single",q:"作业记录仪回放检查主要查看？",opt:["现场作业情况","旅客聊天内容","外部天气","历史新闻"],ans:0,ana:"回放音视频，核查现场标准化作业执行情况。"},
+            {id:138,type:"single",q:"25G空调硬座车厢最大载客人数为？",opt:["180人","200人","220人","250人"],ans:0,ana:"25G/25K/25T空调硬座定员180人。"},
+            {id:139,type:"multi",q:"旅客投诉处理原则有？",opt:["首诉负责、统一受理","客观公正、注重时效","依法合规","推诿扯皮"],ans:[0,1,2],ana:"投诉处理：首诉负责、依法合规、客观公正、注重时效。"},
+            {id:140,type:"judge",q:"投诉需有具体内容、对象及投诉人联系方式。",opt:["正确","错误"],ans:0,ana:"有效投诉必须具备明确内容、对象、个人及车票信息。"},
+            {id:141,type:"single",q:"接到投诉工单，查实时限为？",opt:["6小时","12小时","24小时","48小时"],ans:1,ana:"12小时内查实，24小时内完成回复。"},
+            {id:142,type:"multi",q:"投诉工单回复内容包含？",opt:["事件经过、调查核实","原因分析、整改措施","处理结果","虚假内容"],ans:[0,1,2],ana:"回复需如实写明经过、核查、原因、整改、结果。"},
+            {id:143,type:"single",q:"投诉档案资料最少保存？",opt:["1年","2年","3年","5年"],ans:2,ana:"投诉记录、资料建档后，保存期限不少于3年。"},
+            {id:144,type:"judge",q:"遗失物品查出危险品，立即移交公安机关。",opt:["正确","错误"],ans:0,ana:"遗失物品安检发现危险品、机要文件，统一移交公安。"},
+            {id:145,type:"single",q:"旅客遗失物品保管期限为？",opt:["30天","60天","90天","120天"],ans:2,ana:"遗失物品统一保管90天，逾期按规定处理。"},
+            {id:146,type:"judge",q:"食品、易腐物品不办理遗失物品跨站转送。",opt:["正确","错误"],ans:0,ana:"食品、《客规》限制物品，不予办理铁路转送。"},
+            {id:147,type:"single",q:"已完成线上资质核验的学生旅客，乘车时？",opt:["仍必须查学生证","无需查验学生证","全额补票","禁止乘车"],ans:1,ana:"线上核验通过，站车不再查验实体学生证。"},
+            {id:148,type:"judge",q:"学生可在12306修改优惠区间，学生证无需改章。",opt:["正确","错误"],ans:0,ana:"线上修改优惠区间后，纸质学生证不用重新盖章。"},
+            {id:149,type:"single",q:"学生无法线上核验资质，需前往？",opt:["人工售票窗口","候车室","站台","出站口"],ans:0,ana:"线上/自助机无法核验，到车站人工窗口办理。"},
+            {id:150,type:"multi",q:"站台值班员工作包含？",opt:["旅客乘降、安全防护","迎送列车、站车交接","站台清理、问询","票务制票"],ans:[0,1,2],ana:"站台值班员负责乘降、防护、交接、清站等工作。"},
+            {id:151,type:"multi",q:"站台客运员班前准备工作有？",opt:["整理着装","参加点名","私自外出","迟到早退"],ans:[0,1],ana:"班前规范着装、参加班前点名。"},
+            {id:152,type:"single",q:"站台值班员完整班次流程顺序为？",opt:["班前准备→接班→班中→交班→总结","接班→准备→班中→总结→交班","班中→准备→接班→交班→总结","总结→接班→班中→准备→交班"],ans:0,ana:"标准班次：班前准备 → 对岗接班 → 班中作业 → 对岗交班 → 班后总结。"},
+            {id:153,type:"multi",q:"重点旅客预约助行方式为？",opt:["12306预约","车站现场预约","微信私聊预约","电话私下预约"],ans:[0,1],ana:"正规预约渠道：12306平台、车站现场。"},
+            {id:154,type:"single",q:"全国铁路行车时刻标准为？",opt:["当地时间","北京时间","世界时","铁路专用时间"],ans:1,ana:"全国铁路统一使用北京时间，24小时制计时。"},
+            {id:155,type:"judge",q:"列车开往北京方向为上行，车次编双数。",opt:["正确","错误"],ans:0,ana:"开往北京为上行（双数车次），背离北京为下行（单数车次）。"},
+            {id:156,type:"single",q:"应急饮食品摆放在列车哪个车厢对应站台？",opt:["餐车车厢","硬座车厢","软卧车厢","行李车厢"],ans:0,ana:"应急食品放置在列车餐车对应的站台位置。"},
+            {id:157,type:"judge",q:"直观可见肢体残疾旅客，无需额外证明即可提供特殊服务。",opt:["正确","错误"],ans:0,ana:"突发伤病、肢体残疾等直观情况，免证明直接提供服务。"},
+            {id:158,type:"single",q:"站内换乘优先安排在？",opt:["同一站台两面","不同站台","候车室换乘","出站换乘"],ans:0,ana:"站内换乘尽量安排在同一站台的两个站台面。"},
+            {id:159,type:"single",q:"一级应急站30分钟内应急食品供应量不少于？",opt:["1000份","3000份","5000份","10000份"],ans:2,ana:"一级应急站30分钟内可供应不少于5000份应急饮食品。"},
+            {id:160,type:"multi",q:"重点旅客服务范围包含？",opt:["进出站通道、候车区","客运站台、列车内","站外道路","城市公交"],ans:[0,1],ana:"服务范围为铁路站内区域及在途列车服务区域。"},
+            {id:161,type:"multi",q:"铁路视觉信号含义正确的有？",opt:["红色=停车","黄色=减速/注意","绿色=按规定速度运行","蓝色=加速"],ans:[0,1,2],ana:"视觉信号三色：红停、黄注意减速、绿正常运行。"},
+            {id:162,type:"judge",q:"应急食品优先选用预包装食品，不宜提供方便面。",opt:["正确","错误"],ans:0,ana:"应急食品选易储存预包装食品，不提供冲泡类方便面，单份成本≤10元。"}
+        ];
+
+        // ===================== 2. 全局变量与初始化 =====================
+        let allQuestions = questionList;
+        let currentQList = [];
+        let currentIndex = 0;
+        let mode = "seq"; // seq顺序 / random随机 / error错题
+        let errorIds = JSON.parse(localStorage.getItem("errorQIds")) || [];
+        let hasSubmit = false;
+
+        // DOM元素
+        const btnOrder = document.getElementById("btnOrder");
+        const btnRandom = document.getElementById("btnRandom");
+        const btnError = document.getElementById("btnError");
+        const btnPrev = document.getElementById("btnPrev");
+        const btnNext = document.getElementById("btnNext");
+        const btnSubmit = document.getElementById("btnSubmit");
+        const progressNum = document.getElementById("progressNum");
+        const progressBar = document.getElementById("progressBar");
+        const tagType = document.getElementById("tagType");
+        const qIndex = document.getElementById("qIndex");
+        const question = document.getElementById("question");
+        const optionBox = document.getElementById("optionBox");
+        const answerBox = document.getElementById("answerBox");
+        const answerResult = document.getElementById("answerResult");
+        const analysis = document.getElementById("analysis");
+        const donateBtn = document.getElementById("donateBtn");
+        const donateModal = document.getElementById("donateModal");
+
+        // 题型文字映射
+        const typeMap = {
+            single: "单选题",
+            multi: "多选题",
+            judge: "判断题"
+        };
+
+        // ===================== 3. 收款码弹窗控制 =====================
+        function openDonateModal() {
+            donateModal.style.display = "flex";
+        }
+        function closeDonateModal() {
+            donateModal.style.display = "none";
+        }
+        donateBtn.addEventListener("click", openDonateModal);
+        donateModal.addEventListener("click", function(e) {
+            if(e.target === donateModal) {
+                closeDonateModal();
+            }
+        });
+
+        // ===================== 4. 核心功能函数 =====================
+        // 切换模式
+        function switchMode(newMode) {
+            mode = newMode;
+            currentIndex = 0;
+            hasSubmit = false;
+            answerBox.classList.add("hidden");
+
+            [btnOrder, btnRandom, btnError].forEach(btn => {
+                btn.classList.remove("btn-active");
+                btn.classList.add("border-gray-300", "text-gray-600");
+            });
+            if(mode === "seq"){
+                btnOrder.classList.add("btn-active");
+                currentQList = [...allQuestions];
+            }else if(mode === "random"){
+                btnRandom.classList.add("btn-active");
+                currentQList = [...allQuestions].sort(() => Math.random() - 0.5);
+            }else if(mode === "error"){
+                btnError.classList.add("btn-active");
+                currentQList = allQuestions.filter(q => errorIds.includes(q.id));
+                if(currentQList.length === 0){
+                    alert("暂无错题，继续加油！");
+                    switchMode("seq");
+                    return;
+                }
+            }
+            renderQuestion();
+        }
+
+        // 渲染当前题目
+        function renderQuestion() {
+            if(currentIndex >= currentQList.length) return;
+            const q = currentQList[currentIndex];
+            hasSubmit = false;
+            answerBox.classList.add("hidden");
+
+            const total = currentQList.length;
+            progressNum.innerText = `${currentIndex + 1} / ${total}`;
+            progressBar.style.width = `${((currentIndex+1)/total)*100}%`;
+
+            tagType.innerText = typeMap[q.type];
+            qIndex.innerText = `第 ${currentIndex + 1} 题`;
+            question.innerText = q.q;
+
+            optionBox.innerHTML = "";
+            q.opt.forEach((text, idx) => {
+                const label = document.createElement("label");
+                label.className = "q-option flex items-center p-3 border border-gray-200 rounded-lg bg-white cursor-pointer";
+                let input;
+                if(q.type === "single" || q.type === "judge"){
+                    input = document.createElement("input");
+                    input.type = "radio";
+                    input.name = "answer";
+                    input.value = idx;
+                    input.className = "w-4 h-4 mr-3 accent-main";
+                }else{
+                    input = document.createElement("input");
+                    input.type = "checkbox";
+                    input.name = "answer";
+                    input.value = idx;
+                    input.className = "w-4 h-4 mr-3 accent-main";
+                }
+                const span = document.createElement("span");
+                span.innerText = `${String.fromCharCode(65 + idx)}. ${text}`;
+                label.appendChild(input);
+                label.appendChild(span);
+                optionBox.appendChild(label);
+            });
+
+            btnPrev.disabled = currentIndex === 0;
+            btnNext.disabled = currentIndex === currentQList.length - 1;
+            btnSubmit.disabled = false;
+        }
+
+        // 提交答案
+        function submitAnswer() {
+            if(hasSubmit) return;
+            const q = currentQList[currentIndex];
+            const inputs = document.querySelectorAll('input[name="answer"]:checked');
+            if(inputs.length === 0){
+                alert("请选择答案！");
+                return;
+            }
+            hasSubmit = true;
+            let userAns = Array.from(inputs).map(i => parseInt(i.value));
+            let isRight = false;
+
+            if(q.type === "multi"){
+                isRight = userAns.length === q.ans.length && userAns.every(v => q.ans.includes(v));
+            }else{
+                isRight = userAns[0] === q.ans;
+            }
+
+            if(!isRight && !errorIds.includes(q.id)){
+                errorIds.push(q.id);
+                localStorage.setItem("errorQIds", JSON.stringify(errorIds));
+            }
+
+            answerBox.classList.remove("hidden");
+            if(isRight){
+                answerResult.innerHTML = `<i class="fa fa-check-circle text-success mr-1"></i><span class="text-success">回答正确</span>`;
+            }else{
+                answerResult.innerHTML = `<i class="fa fa-times-circle text-danger mr-1"></i><span class="text-danger">回答错误</span>`;
+            }
+            analysis.innerText = q.ana;
+
+            const allOpts = optionBox.querySelectorAll(".q-option");
+            allOpts.forEach((opt, idx) => {
+                const inp = opt.querySelector("input");
+                inp.disabled = true;
+                opt.classList.remove("border-gray-200");
+                if(q.ans.includes ? q.ans.includes(idx) : q.ans === idx){
+                    opt.classList.add("border-success", "bg-success/5");
+                }
+                if(userAns.includes(idx) && !(q.ans.includes ? q.ans.includes(idx) : q.ans === idx)){
+                    opt.classList.add("border-danger", "bg-danger/5");
+                }
+            });
+            btnSubmit.disabled = true;
+        }
+
+        // 上一题
+        function prevQuestion() {
+            if(currentIndex > 0){
+                currentIndex--;
+                renderQuestion();
+            }
+        }
+
+        // 下一题
+        function nextQuestion() {
+            if(currentIndex < currentQList.length - 1){
+                currentIndex++;
+                currentIndex++;
+                renderQuestion();
+            }
+        }
+
+        // 页面初始化
+        window.onload = () => {
+            switchMode("seq");
+        };
+        btnOrder.addEventListener("click", () => switchMode("seq"));
+        btnRandom.addEventListener("click", () => switchMode("random"));
+        btnError.addEventListener("click", () => switchMode("error"));
+        btnPrev.addEventListener("click", prevQuestion);
+        btnNext.addEventListener("click", nextQuestion);
+        btnSubmit.addEventListener("click", submitAnswer);
+    </script>
+</body>
+</html>
